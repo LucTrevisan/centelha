@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Simulador OES - Espectrometria de Emissão Óptica por Centelha</title>
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Babylon.js CDN -->
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+    <script src="https://cdn.babylonjs.com/gui/babylon.gui.min.js"></script>
+</head>
+<body>
+    <!-- Tela de carregamento -->
+    <div id="loadingScreen">
+        <div class="loader-content">
+            <div class="spinner"></div>
+            <h2>Carregando Laboratório Virtual...</h2>
+            <p>Inicializando equipamento OES</p>
+            <p class="loading-school">SENAI Antonio Adolpho Lobbe — São Carlos</p>
+        </div>
+    </div>
+
+    <!-- Container principal -->
+    <div id="appContainer">
+        <!-- Canvas Babylon.js -->
+        <canvas id="renderCanvas" touch-action="none"></canvas>
+
+        <!-- Painel lateral de controle -->
+        <aside id="controlPanel">
+            <header class="panel-header">
+                <h1>⚡ OES Lab</h1>
+                <p class="subtitle">Espectrometria por Centelha</p>
+            </header>
+
+            <!-- Modo de operação -->
+            <section class="panel-section">
+                <h3>🎯 Modo</h3>
+                <div class="mode-buttons">
+                    <button id="modeFree" class="mode-btn active">Livre</button>
+                    <button id="modeChallenge" class="mode-btn">Desafio</button>
+                </div>
+            </section>
+
+            <!-- Seleção de material -->
+            <section class="panel-section" id="materialSection">
+                <h3>🔬 Material</h3>
+                <div class="material-grid">
+                    <button class="material-btn active" data-material="aco">
+                        <span class="material-color" style="background:#7a7a7a"></span>
+                        <span>Aço</span>
+                    </button>
+                    <button class="material-btn" data-material="aluminio">
+                        <span class="material-color" style="background:#d0d3d4"></span>
+                        <span>Alumínio</span>
+                    </button>
+                    <button class="material-btn" data-material="cobre">
+                        <span class="material-color" style="background:#b87333"></span>
+                        <span>Cobre</span>
+                    </button>
+                    <button class="material-btn" data-material="latao">
+                        <span class="material-color" style="background:#c5a028"></span>
+                        <span>Latão</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Parâmetros -->
+            <section class="panel-section">
+                <h3>⚙️ Parâmetros</h3>
+                <div class="param-control">
+                    <label for="energySlider">
+                        Energia: <span id="energyValue">50</span>%
+                    </label>
+                    <input type="range" id="energySlider" min="10" max="100" value="50" />
+                </div>
+                <div class="param-control">
+                    <label for="voltageSlider">
+                        Tensão: <span id="voltageValue">300</span> V
+                    </label>
+                    <input type="range" id="voltageSlider" min="100" max="600" value="300" />
+                </div>
+                <div class="param-control">
+                    <label>Tipo de Centelha</label>
+                    <select id="sparkType">
+                        <option value="estavel">Estável (normal)</option>
+                        <option value="baixa">Baixa Energia</option>
+                        <option value="alta">Alta Energia</option>
+                        <option value="instavel">Instável</option>
+                        <option value="contaminada">Contaminada</option>
+                    </select>
+                </div>
+            </section>
+
+            <!-- Indicadores -->
+            <section class="panel-section">
+                <h3>📊 Indicadores</h3>
+                <div class="indicator">
+                    <span>Intensidade</span>
+                    <div class="bar"><div id="intensityBar" class="bar-fill"></div></div>
+                </div>
+                <div class="indicator">
+                    <span>Estabilidade</span>
+                    <div class="bar"><div id="stabilityBar" class="bar-fill"></div></div>
+                </div>
+            </section>
+
+            <!-- Câmera -->
+            <section class="panel-section">
+                <h3>📷 Câmera</h3>
+                <div class="camera-buttons">
+                    <button id="camFree" class="cam-btn active">Livre</button>
+                    <button id="camTop" class="cam-btn">Topo</button>
+                    <button id="camClose" class="cam-btn">Próximo</button>
+                </div>
+            </section>
+
+            <!-- Botão de disparo -->
+            <section class="panel-section">
+                <button id="fireBtn" class="fire-button">
+                    ⚡ DISPARAR CENTELHA
+                </button>
+            </section>
+
+            <!-- Resultado da análise -->
+            <section class="panel-section" id="resultSection">
+                <h3>🧪 Análise</h3>
+                <div id="analysisResult" class="analysis-box">
+                    Nenhuma análise realizada.<br />
+                    Selecione um material e dispare a centelha.
+                </div>
+            </section>
+        </aside>
+
+        <!-- Espectro em tempo real (parte inferior) -->
+        <section id="spectrumPanel">
+            <header class="spectrum-header">
+                <h3>📈 Espectro de Emissão Óptica</h3>
+                <span id="spectrumLabel">Aguardando análise...</span>
+            </header>
+            <canvas id="spectrumCanvas"></canvas>
+            <div class="wavelength-axis">
+                <span>200nm</span>
+                <span>300nm</span>
+                <span>400nm</span>
+                <span>500nm</span>
+                <span>600nm</span>
+                <span>700nm</span>
+                <span>800nm</span>
+            </div>
+        </section>
+
+        <!-- Modal do desafio -->
+        <div id="challengeModal" class="modal hidden">
+            <div class="modal-content">
+                <h2 id="challengeTitle">🎓 Modo Desafio</h2>
+                <p id="challengeText">
+                    Observe a centelha e identifique o material!
+                </p>
+                <div id="challengeOptions" class="challenge-options"></div>
+                <div id="challengeFeedback" class="feedback hidden"></div>
+                <div class="challenge-stats">
+                    <span>Acertos: <strong id="scoreCorrect">0</strong></span>
+                    <span>Erros: <strong id="scoreWrong">0</strong></span>
+                    <span>Pontos: <strong id="scorePoints">0</strong></span>
+                </div>
+                <button id="nextChallengeBtn" class="fire-button hidden">
+                    Próximo Desafio →
+                </button>
+                <button id="closeChallengeBtn" class="cam-btn">Fechar</button>
+            </div>
+        </div>
+
+        <!-- Tooltip de ajuda -->
+        <div id="helpTooltip" class="help-tooltip">
+            💡 Selecione um material, ajuste os parâmetros e clique em DISPARAR
+        </div>
+
+        <!-- Créditos -->
+        <footer id="credits">
+            <div class="credits-text">
+                <strong>SENAI Antonio Adolpho Lobbe — São Carlos</strong>
+                <span>Simulador Educacional de Espectrometria OES</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Módulos da aplicação -->
+    <script src="js/materials.js"></script>
+    <script src="js/scene.js"></script>
+    <script src="js/sparkSystem.js"></script>
+    <script src="js/spectrum.js"></script>
+    <script src="js/challenge.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

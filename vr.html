@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <title>OES VR - Meta Quest</title>
+    <link rel="stylesheet" href="styles.css" />
+
+    <!-- Babylon.js + WebXR + GUI -->
+    <script src="https://cdn.babylonjs.com/babylon.js"></script>
+    <script src="https://cdn.babylonjs.com/loaders/babylonjs.loaders.min.js"></script>
+    <script src="https://cdn.babylonjs.com/gui/babylon.gui.min.js"></script>
+    <script src="https://cdn.babylonjs.com/materialsLibrary/babylonjs.materials.min.js"></script>
+
+    <style>
+        /* Overlay desktop antes de entrar em VR */
+        #vrIntro {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #0a0e17 0%, #1a2332 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            color: #e0e6ed;
+            text-align: center;
+            padding: 20px;
+        }
+        #vrIntro.hidden { display: none; }
+
+        #vrIntro h1 {
+            color: #ffc832;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 200, 50, 0.5);
+        }
+        #vrIntro h2 {
+            color: #5fb3f5;
+            font-size: 1.1em;
+            font-weight: normal;
+            margin-bottom: 30px;
+        }
+        #vrIntro .controls-info {
+            background: rgba(31, 42, 61, 0.6);
+            border: 1px solid #2a3a55;
+            padding: 20px 30px;
+            border-radius: 12px;
+            margin: 20px 0;
+            max-width: 500px;
+            text-align: left;
+        }
+        #vrIntro .controls-info h3 {
+            color: #5fb3f5;
+            margin-bottom: 12px;
+        }
+        #vrIntro .controls-info ul {
+            list-style: none;
+            line-height: 2;
+        }
+        #vrIntro .controls-info li::before {
+            content: "🎮 ";
+            margin-right: 8px;
+        }
+        #enterVRBtn {
+            padding: 18px 50px;
+            background: linear-gradient(135deg, #ff6b00, #ff3030);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255, 80, 0, 0.5);
+            margin-top: 20px;
+            transition: all 0.2s;
+        }
+        #enterVRBtn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 80, 0, 0.7);
+        }
+        #enterVRBtn:disabled {
+            background: #555;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+        #vrStatus {
+            margin-top: 16px;
+            color: #8a96a8;
+            font-size: 0.9em;
+            min-height: 24px;
+        }
+        #vrStatus.error { color: #e74c3c; }
+        #vrStatus.success { color: #2ecc71; }
+        #desktopFallback {
+            margin-top: 20px;
+            color: #5fb3f5;
+            text-decoration: none;
+            font-size: 0.9em;
+            border: 1px solid #2a3a55;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+        #desktopFallback:hover {
+            background: rgba(95, 179, 245, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela introdutória VR -->
+    <div id="vrIntro">
+        <h1>⚡ OES VR Lab</h1>
+        <h2>Espectrometria por Centelha em Realidade Virtual</h2>
+        <p style="color:#5fb3f5;font-weight:bold;font-size:1.05em;margin-bottom:10px">SENAI Antonio Adolpho Lobbe — São Carlos</p>
+
+        <div class="controls-info">
+            <h3>🎮 Controles do Meta Quest</h3>
+            <ul>
+                <li><strong>Gatilho (Trigger):</strong> Disparar centelha / Selecionar</li>
+                <li><strong>Thumbstick esquerdo:</strong> Mover-se</li>
+                <li><strong>Thumbstick direito:</strong> Girar</li>
+                <li><strong>Apontar + Trigger:</strong> Pegar amostra / Tocar painel</li>
+                <li><strong>Botão A/X:</strong> Trocar modo (Livre/Desafio)</li>
+                <li><strong>Botão B/Y:</strong> Reset de posição</li>
+            </ul>
+        </div>
+
+        <button id="enterVRBtn" disabled>🥽 Entrar em VR</button>
+        <div id="vrStatus">Verificando suporte WebXR...</div>
+
+        <a href="index.html" id="desktopFallback">← Versão Desktop (sem VR)</a>
+    </div>
+
+    <canvas id="renderCanvas" touch-action="none"></canvas>
+
+    <!-- Módulos -->
+    <script src="js/materials.js"></script>
+    <script src="js/vr-app.js"></script>
+</body>
+</html>
